@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Игры для изучения английского</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #6E66E3;
+      --card-bg: #B2E3CD;
+      --card-border: #e0e0e0;
+      --primary: #E63064;
+      --primary-hover: #1976d2;
+      --modal-bg: #ffffff;
+      --modal-border: #ccc;
+      --carousel-bg: #31E597;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 1rem 0 2rem;
+      font-size: 1.8rem;
+    }
+
+    h2 {
+      margin: 1.5rem 0 1rem;
+      font-size: 1.5rem;
+    }
+
+    .carousel-container {
+      scroll-snap-type: x mandatory;
+      display: flex;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      gap: 1rem;
+      padding: 1rem 0;
+      background: var(--carousel-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .carousel-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-container {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .carousel-item {
+      scroll-snap-align: start;
+      flex: 0 0 auto;
+      width: 220px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .carousel-item:hover,
+    .carousel-item:focus {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      outline: none;
+    }
+
+    .carousel-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carousel-item .info {
+      padding: 0.75rem;
+    }
+
+    .carousel-item h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .tag {
+      background: var(--primary);
+      color: white;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .nav-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:hover,
+    .nav-btn:focus {
+      background: var(--primary-hover);
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* === СКРЫВАЕМ МОДАЛЬНОЕ ОКНО ПО УМОЛЧАНИЮ === */
+    dialog#gameModal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: var(--modal-bg);
+      display: none; /* ← скрыто, пока не открыто */
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    /* Показываем только при открытом состоянии */
+    dialog#gameModal[open] {
+      display: flex;
+    }
+
+    dialog#gameModal::backdrop {
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--modal-border);
+      background: var(--modal-bg);
+      z-index: 1001;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .close-btn:hover,
+    .close-btn:focus {
+      color: var(--primary);
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .modal-body {
+      flex: 1;
+      width: 100%;
+      height: calc(100vh - 60px); /* высота минус хедер */
+      overflow: hidden;
+    }
+
+    .modal-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .carousel-item {
+        width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Игры для изучения английского</h1>
+
+  <!-- Модальное окно -->
+  <dialog id="gameModal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title" class="modal-title">Игра</h2>
+      <button class="close-btn" aria-label="Закрыть">&times;</button>
+    </div>
+    <div class="modal-body">
+      <iframe title="Игровое окно" loading="lazy"></iframe>
+    </div>
+  </dialog>
+
+  <script>
+    const gameSections = [
+      {
+        title: "Все игры",
+        games: [
+          {
+            title: "Maze — Лабиринт",
+            preview: "./images/1.png",
+            tags: ["Лабиринт", "внимание", "начинающим"],
+            url: "./maze.html"
+          },
+          {
+            title: "Falling fruits — Падающие фрукты",
+            preview: "./images/2.png",
+            tags: ["Фрукты", "слова", "детям"],
+            url: "./falling fruits.html"
+          },
+          {
+            title: "Tic-Tac-Toe 1 — Крестики-нолики (простая)",
+            preview: "./images/3.png",
+            tags: ["Крестики-нолики", "логика", "парная"],
+            url: "./Tic-Tac-Toe1.html"
+          },
+          {
+            title: "Tic-Tac-Toe 2 — Крестики-нолики (сложная)",
+            preview: "./images/4.png",
+            tags: ["Крестики-нолики", "стратегия", "вызов"],
+            url: "./Tic-Tac-Toe2.html"
+          }
+        ]
+      }
+    ];
+
+    const body = document.body;
+    gameSections.forEach(section => {
+      const sectionEl = document.createElement('section');
+      const heading = document.createElement('h2');
+      heading.textContent = section.title;
+      sectionEl.appendChild(heading);
+
+      const carousel = document.createElement('div');
+      carousel.className = 'carousel-container';
+      carousel.setAttribute('role', 'region');
+      carousel.setAttribute('aria-label', section.title);
+
+      section.games.forEach(game => {
+        const card = document.createElement('div');
+        card.className = 'carousel-item';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Открыть игру: ${game.title}`);
+        card.innerHTML = `
+          <img src="${game.preview}" alt="Превью игры ${game.title}" loading="lazy" decoding="async">
+          <div class="info">
+            <h3>${game.title}</h3>
+            <div class="tags">
+              ${game.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => openModal(game));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal(game);
+          }
+        });
+        carousel.appendChild(card);
+      });
+
+      const nav = document.createElement('div');
+      nav.className = 'nav-buttons';
+      const scrollLeft = document.createElement('button');
+      scrollLeft.className = 'nav-btn';
+      scrollLeft.setAttribute('aria-label', 'Прокрутить влево');
+      scrollLeft.textContent = '‹';
+      scrollLeft.addEventListener('click', () => carousel.scrollBy({ left: -250, behavior: 'smooth' }));
+      const scrollRight = document.createElement('button');
+      scrollRight.className = 'nav-btn';
+      scrollRight.setAttribute('aria-label', 'Прокрутить вправо');
+      scrollRight.textContent = '›';
+      scrollRight.addEventListener('click', () => carousel.scrollBy({ left: 250, behavior: 'smooth' }));
+      nav.appendChild(scrollLeft);
+      nav.appendChild(scrollRight);
+
+      sectionEl.appendChild(carousel);
+      sectionEl.appendChild(nav);
+      body.appendChild(sectionEl);
+    });
+
+    // === МОДАЛЬНОЕ ОКНО ===
+    const modal = document.getElementById('gameModal');
+    const iframe = modal.querySelector('iframe');
+    const modalTitle = document.getElementById('modal-title');
+    const closeBtn = modal.querySelector('.close-btn');
+
+    function openModal(game) {
+      if (!game.url) {
+        alert('Ссылка на игру не указана. Отредактируйте файл site.html — раздел "МАССИВ ИГР".');
+        return;
+      }
+      modalTitle.textContent = game.title;
+      // Используем showModal(), но стили перекрывают поведение
+      modal.showModal();
+      iframe.src = game.url;
+    }
+
+    function closeModal() {
+      modal.close();
+      iframe.src = '';
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => {
+      const modalRect = modal.getBoundingClientRect();
+      if (
+        e.clientX < modalRect.left ||
+        e.clientX > modalRect.right ||
+        e.clientY < modalRect.top ||
+        e.clientY > modalRect.bottom
+      ) {
+        closeModal();
+      }
+    });
+    modal.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
+
